@@ -70,7 +70,7 @@ builder.Services.AddAuthorization();
 // ---------- CORS ----------
 var origins = config.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? new[] { "http://localhost:5173" };
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
-
+builder.Configuration.AddEnvironmentVariables();
 // ---------- Swagger (with a Bearer token box) ----------
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
