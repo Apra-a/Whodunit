@@ -126,3 +126,31 @@ The countdown is server-authoritative: the browser only displays it. Questions a
 - **Nerves**: each answer tells the server how rattled the suspect was. Innocent people get rattled near their secrets too, so nerves are a hint, not a giveaway.
 - **Clues**: when a suspect lets something slip, the words are underlined in red pencil and an evidence tag hangs off the reply. New clues drop onto the evidence board in the case file, with red string back to whoever let them slip.
 - **Animations**: the lamp glow follows your cursor and flickers now and then; case folders swing open; suspect photos are clipped on at hand-pinned angles; replies type themselves out; questions-left is a row of matches that burn down as you ask; clues flutter in as paper scraps; the accused gets circled in red pen; the verdict is stamped and the page shakes. All motion respects "reduce motion".
+
+## Troubleshooting Gemini
+
+**Check which models work right now.** With the backend running, open http://localhost:5080/api/health/ai (Development only). It sends a one-word prompt to each configured model and returns something like:
+
+```json
+[
+  { "model": "gemini-3.5-flash-lite", "ok": false, "httpStatus": 503, "detail": "This model is currently experiencing high demand...", "milliseconds": 5120 },
+  { "model": "gemini-3.1-flash-lite", "ok": true,  "httpStatus": 200, "detail": "Working", "milliseconds": 840 }
+]
+```
+
+| What you see | What it means | What to do |
+|---|---|---|
+| `503` "experiencing high demand" | Google's free-tier servers for that model are overloaded. Not your code, not your key. | Nothing; the client retries and falls back automatically. If every model shows 503, wait a few minutes. |
+| `429` | You've hit the free-tier rate limit (requests per minute or per day) | Wait a minute. Per-day limits reset at midnight Pacific time. |
+| `404` or "model not found" | That model name isn't available to your key | Remove it from `Gemini:FallbackModels`, or replace it with a model listed in AI Studio |
+| `400`/`403` mentioning the API key | The key is wrong, revoked or not set | Create a new key in AI Studio and run `dotnet user-secrets set "Gemini:ApiKey" "your-key"` |
+| "The Gemini API key isn't set" | The backend can't find the user secret | Run the user-secrets command inside `backend/Whodunit.Api`, and check the `UserSecretsId` line is in the `.csproj` |
+
+The models are set in `appsettings.json`:
+
+```json
+"Model": "gemini-3.5-flash-lite",
+"FallbackModels": [ "gemini-3.1-flash-lite", "gemini-flash-lite-latest" ]
+```
+
+Avoid putting the bigger Flash models in the fallback list on the free tier: their daily limit is small, and one game uses about 14 calls.

@@ -18,7 +18,7 @@ export const tokenStore = {
 
 const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5080/api',
-  timeout: 120000, // writing a case can take a while on the free tier
+  timeout: 240000, // retries and fallback models can take a while when Gemini is busy
   headers: { 'Content-Type': 'application/json' }
 })
 
